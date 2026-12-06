@@ -3,6 +3,8 @@ from enum import Enum
 
 import requests
 
+from config import INTERVAL_SECONDS, TARGET_URLS, TIMEOUT_SECONDS, validate_config
+
 
 class CheckResult(Enum):
     UP = "up"
@@ -27,6 +29,7 @@ def check_target(url: str, timeout: float) -> tuple[CheckResult, float | None]:
 
 
 if __name__ == "__main__":
-    print(check_target("https://doesnotexist.invalid", 5))
-    print(check_target("http://10.255.255.1", 3))
-    print(check_target("https://www.google.com", 5))
+    validate_config(TARGET_URLS, INTERVAL_SECONDS)
+    for url in TARGET_URLS:
+        result, response_time = check_target(url, TIMEOUT_SECONDS)
+        print(f"{url}: {result.value} (Response Time: {response_time} ms)")
