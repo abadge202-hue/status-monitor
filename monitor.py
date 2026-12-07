@@ -3,7 +3,13 @@ from enum import Enum
 
 import requests
 
-from config import INTERVAL_SECONDS, TARGET_URLS, TIMEOUT_SECONDS, validate_config
+from config import (
+    INTERVAL_SECONDS,
+    SLOW_THRESHOLD_MS,
+    TARGET_URLS,
+    TIMEOUT_SECONDS,
+    validate_config,
+)
 
 
 class CheckResult(Enum):
@@ -29,7 +35,7 @@ def check_target(url: str, timeout: float) -> tuple[CheckResult, float | None]:
 
 
 if __name__ == "__main__":
-    validate_config(TARGET_URLS, INTERVAL_SECONDS)
+    validate_config(TARGET_URLS, INTERVAL_SECONDS, TIMEOUT_SECONDS, SLOW_THRESHOLD_MS)
     for url in TARGET_URLS:
         result, response_time = check_target(url, TIMEOUT_SECONDS)
         print(f"{url}: {result.value} (Response Time: {response_time} ms)")
