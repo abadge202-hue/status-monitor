@@ -21,36 +21,86 @@ def test_validate_config_valid(
 
 
 @pytest.mark.parametrize(
-    "target_urls, interval_seconds, timeout_seconds, slow_threshold_ms",
+    "target_urls, interval_seconds, timeout_seconds, slow_threshold_ms, expected_message",
     [
-        ([], 120, 5.0, 500),  # Empty target URLs
-        (["https://www.example.com"], 0, 5.0, 500),  # Zero interval
-        (["https://www.example.com"], -10, 5.0, 500),  # Negative interval
-        (["https://www.example.com"], 120, 5.0, -100),  # Negative slow threshold
-        (["https://www.example.com"], 120, 0, 500),  # Zero timeout
-        (["https://www.example.com"], 120, -5.0, 500),  # Negative timeout
-        (["https://www.example.com"], 120, 5.0, 0),  # Zero slow threshold
-        (["https://www.example.com"], 120, 120, 500),  # timeout equal to interval
-        (["https://www.example.com"], 120, 121, 500),  # timeout greater than interval
+        ([], 120, 5.0, 500, r"TARGET_URLS cannot be empty"),  # Empty target URLs
+        (
+            ["https://www.example.com"],
+            0,
+            5.0,
+            500,
+            r"INTERVAL_SECONDS must be a positive",
+        ),  # Zero interval
+        (
+            ["https://www.example.com"],
+            -10,
+            5.0,
+            500,
+            r"INTERVAL_SECONDS must be a positive",
+        ),  # Negative interval
+        (
+            ["https://www.example.com"],
+            120,
+            5.0,
+            -100,
+            r"SLOW_THRESHOLD_MS must be a positive",
+        ),  # Negative slow threshold
+        (
+            ["https://www.example.com"],
+            120,
+            0,
+            500,
+            r"TIMEOUT_SECONDS must be a positive",
+        ),  # Zero timeout
+        (
+            ["https://www.example.com"],
+            120,
+            -5.0,
+            500,
+            r"TIMEOUT_SECONDS must be a positive",
+        ),  # Negative timeout
+        (
+            ["https://www.example.com"],
+            120,
+            5.0,
+            0,
+            r"SLOW_THRESHOLD_MS must be a positive",
+        ),  # Zero slow threshold
+        (
+            ["https://www.example.com"],
+            120,
+            120,
+            500,
+            r"cannot be greater than or equal to INTERVAL_SECONDS",
+        ),  # timeout equal to interval
+        (
+            ["https://www.example.com"],
+            120,
+            121,
+            500,
+            r"cannot be greater than or equal to INTERVAL_SECONDS",
+        ),  # timeout greater than interval
         (
             ["https://www.example.com"],
             120,
             5.0,
             5000,
+            r"cannot be greater than or equal to TIMEOUT_SECONDS",
         ),  # slow threshold equal to timeout
         (
             ["https://www.example.com"],
             120,
             5.0,
             5001,
+            r"cannot be greater than or equal to TIMEOUT_SECONDS",
         ),  # slow threshold greater than timeout
     ],
 )
 def test_validate_config_invalid(
-    target_urls, interval_seconds, timeout_seconds, slow_threshold_ms
+    target_urls, interval_seconds, timeout_seconds, slow_threshold_ms, expected_message
 ):
     """validate_config should raise ValueError for invalid config values."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=expected_message):
         validate_config(
             target_urls, interval_seconds, timeout_seconds, slow_threshold_ms
         )
