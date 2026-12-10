@@ -34,8 +34,40 @@ def check_target(url: str, timeout: float) -> tuple[CheckResult, float | None]:
         return CheckResult.DOWN, None
 
 
+def run_round(
+    target_urls: list[str], timeout_seconds: float
+) -> list[tuple[str, CheckResult, float | None]]:
+    """Run a round of checks on all target URLs and return the results."""
+    results = []
+    for url in target_urls:
+        result, response_time = check_target(url, timeout_seconds)
+        results.append((url, result, response_time))
+    return results
+
+
+def run_loop(
+    target_urls: list[str],
+    timeout_seconds: float,
+    interval_seconds: float,
+    max_rounds: int | None = None,
+) -> None:
+    """Run a loop of checks on all target URLs until max_rounds is reached."""
+    if max_rounds is not None and max_rounds < 1:
+        raise ValueError(f"max_rounds must be at least 1 got {max_rounds}")
+    rounds_completed = 0
+    while True:
+        results = run_round(target_urls, timeout_seconds)
+        for url, result, response_time in results:
+            print(f"{url}: {result.value} (Response Time: {response_time} ms)")
+        rounds_completed += 1
+        if max_rounds is not None and rounds_completed >= max_rounds:
+            break
+        time.sleep(interval_seconds)
+
+
 if __name__ == "__main__":
     validate_config(TARGET_URLS, INTERVAL_SECONDS, TIMEOUT_SECONDS, SLOW_THRESHOLD_MS)
-    for url in TARGET_URLS:
-        result, response_time = check_target(url, TIMEOUT_SECONDS)
-        print(f"{url}: {result.value} (Response Time: {response_time} ms)")
+    try:
+        run_loop(TARGET_URLS, TIMEOUT_SECONDS, INTERVAL_SECONDS)
+    except KeyboardInterrupt:
+        print("Monitor stopped by user.")
