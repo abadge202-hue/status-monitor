@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 import requests
 
@@ -171,3 +173,15 @@ def test_run_loop_rejects_invalid_max_rounds(monkeypatch, max_rounds):
 )
 def test_format_result(url, result, response_time, expected):
     assert monitor.format_result(url, result, response_time) == expected
+
+
+@pytest.mark.parametrize(
+    "now, expected",
+    [
+        (datetime(2026, 1, 5, 9, 5, 3), "--- Started at 2026-01-05 09:05:03 ---"),
+        (datetime(2026, 12, 11, 16, 21, 0), "--- Started at 2026-12-11 16:21:00 ---"),
+        (datetime(2026, 1, 1, 0, 0, 0), "--- Started at 2026-01-01 00:00:00 ---"),
+    ],
+)
+def test_format_round_header(now, expected):
+    assert monitor.format_round_header(now) == expected
