@@ -1,4 +1,5 @@
 import time
+from datetime import datetime
 from enum import Enum
 
 import requests
@@ -51,11 +52,12 @@ def run_loop(
     interval_seconds: float,
     max_rounds: int | None = None,
 ) -> None:
-    """Run a loop of checks on all target URLs until max_rounds is reached."""
+    """Run a loop of checks on all target URLs until max_rounds is reached. If max_rounds is None, run forever."""
     if max_rounds is not None and max_rounds < 1:
-        raise ValueError(f"max_rounds must be at least 1 got {max_rounds}")
+        raise ValueError(f"max_rounds must be at least 1, got {max_rounds}")
     rounds_completed = 0
     while True:
+        print(format_round_header(datetime.now()))
         results = run_round(target_urls, timeout_seconds)
         for url, result, response_time in results:
             print(format_result(url, result, response_time))
@@ -69,6 +71,11 @@ def format_result(url: str, result: CheckResult, response_time: float | None) ->
     """Format a single check result as a string."""
     time_text = "N/A" if response_time is None else f"{response_time} ms"
     return f"{url}: {result.value} (Response Time: {time_text})"
+
+
+def format_round_header(now: datetime) -> str:
+    """Format the header for a round of checks."""
+    return f"--- Started at {now.strftime('%Y-%m-%d %H:%M:%S')} ---"
 
 
 if __name__ == "__main__":
