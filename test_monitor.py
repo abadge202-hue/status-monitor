@@ -138,3 +138,36 @@ def test_run_loop_rejects_invalid_max_rounds(monkeypatch, max_rounds):
 
     with pytest.raises(ValueError, match="max_rounds"):
         monitor.run_loop(["https://example.com"], 5.0, 120, max_rounds=max_rounds)
+
+
+@pytest.mark.parametrize(
+    "url, result, response_time, expected",
+    [
+        (
+            "https://example.com",
+            CheckResult.UP,
+            142.3,
+            "https://example.com: up (Response Time: 142.3 ms)",
+        ),
+        (
+            "https://example.com",
+            CheckResult.DOWN,
+            200.0,
+            "https://example.com: down (Response Time: 200.0 ms)",
+        ),
+        (
+            "https://example.com",
+            CheckResult.TIMEOUT,
+            None,
+            "https://example.com: timeout (Response Time: N/A)",
+        ),
+        (
+            "Https://example.com",
+            CheckResult.UP,
+            0.0,
+            "Https://example.com: up (Response Time: 0.0 ms)",
+        ),
+    ],
+)
+def test_format_result(url, result, response_time, expected):
+    assert monitor.format_result(url, result, response_time) == expected
