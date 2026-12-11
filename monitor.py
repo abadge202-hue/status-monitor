@@ -58,11 +58,17 @@ def run_loop(
     while True:
         results = run_round(target_urls, timeout_seconds)
         for url, result, response_time in results:
-            print(f"{url}: {result.value} (Response Time: {response_time} ms)")
+            print(format_result(url, result, response_time))
         rounds_completed += 1
         if max_rounds is not None and rounds_completed >= max_rounds:
             break
         time.sleep(interval_seconds)
+
+
+def format_result(url: str, result: CheckResult, response_time: float | None) -> str:
+    """Format a single check result as a string."""
+    time_text = "N/A" if response_time is None else f"{response_time} ms"
+    return f"{url}: {result.value} (Response Time: {time_text})"
 
 
 if __name__ == "__main__":
