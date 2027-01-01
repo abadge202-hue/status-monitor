@@ -149,13 +149,13 @@ def test_run_loop_rejects_invalid_max_rounds(monkeypatch, max_rounds):
             "https://example.com",
             CheckResult.UP,
             142.3,
-            "https://example.com: up (Response Time: 142.3 ms)",
+            "https://example.com: up (Response Time: 142 ms)",
         ),
         (
             "https://example.com",
             CheckResult.DOWN,
             200.0,
-            "https://example.com: down (Response Time: 200.0 ms)",
+            "https://example.com: down (Response Time: 200 ms)",
         ),
         (
             "https://example.com",
@@ -164,10 +164,28 @@ def test_run_loop_rejects_invalid_max_rounds(monkeypatch, max_rounds):
             "https://example.com: timeout (Response Time: N/A)",
         ),
         (
-            "Https://example.com",
+            "https://example.com",
             CheckResult.UP,
             0.0,
-            "Https://example.com: up (Response Time: 0.0 ms)",
+            "https://example.com: up (Response Time: 0 ms)",
+        ),
+        (
+            "https://example.com",
+            CheckResult.UP,
+            143.6,
+            "https://example.com: up (Response Time: 144 ms)",
+        ),
+        (
+            "https://example.com",
+            CheckResult.UP,
+            200.5,
+            "https://example.com: up (Response Time: 200 ms)",
+        ),
+        (
+            "https://example.com",
+            CheckResult.UP,
+            201.5,
+            "https://example.com: up (Response Time: 202 ms)",
         ),
     ],
 )

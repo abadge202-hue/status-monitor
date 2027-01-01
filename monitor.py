@@ -69,7 +69,7 @@ def run_loop(
 
 def format_result(url: str, result: CheckResult, response_time: float | None) -> str:
     """Format a single check result as a string."""
-    time_text = "N/A" if response_time is None else f"{response_time} ms"
+    time_text = "N/A" if response_time is None else f"{response_time:.0f} ms"
     return f"{url}: {result.value} (Response Time: {time_text})"
 
 
